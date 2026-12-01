@@ -16,8 +16,10 @@ jobs:
           distribution: temurin
           java-version: 17
       - run: npm install
-      - name: Copy offline libraries into the app
+      - name: Prepare app files
         run: |
+          mkdir -p www
+          cp index.html www/index.html
           cp node_modules/jsqr/dist/jsQR.js www/jsQR.js
           cp node_modules/qrcode-generator/qrcode.js www/qrcode.js
           cp node_modules/jspdf/dist/jspdf.umd.min.js www/jspdf.js
