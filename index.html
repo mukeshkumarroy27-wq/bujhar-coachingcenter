@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bujhar Coaching Centre</title>
+<style>
+:root{--bg:#f3f6f1;--card:#fff;--ink:#14281f;--mute:#5d6f65;--line:#d9e2da;--pri:#0f5c3f;--pri-ink:#fff;--acc:#e8a317;--bad:#b3261e;--ok:#1b7a43;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1a14;--card:#16261d;--ink:#e8f1ea;--mute:#9bb0a3;--line:#27402f;--pri:#3fb27f;--pri-ink:#06150d;--acc:#f0b43a;--bad:#ff8a80;--ok:#6fd49a}}
+:root[data-theme="dark"]{--bg:#0e1a14;--card:#16261d;--ink:#e8f1ea;--mute:#9bb0a3;--line:#27402f;--pri:#3fb27f;--pri-ink:#06150d;--acc:#f0b43a;--bad:#ff8a80;--ok:#6fd49a}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Segoe UI",Roboto,"Noto Sans Bengali",Arial,sans-serif}
+.wrap{max-width:480px;margin:0 auto;padding:16px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand h1{font:700 20px/1.1 Georgia,"Times New Roman",serif;margin:0;letter-spacing:.2px}
+.brand small{color:var(--mute);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}
+h2{font:700 18px Georgia,serif;margin:0 0 10px}
+label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--pri);outline-offset:1px}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:12px 16px;background:var(--pri);color:var(--pri-ink);font-weight:600;width:100%;margin-top:14px}
+button.ghost{background:transparent;color:var(--pri);border:1px solid var(--line)}
+button.sm{width:auto;margin:0;padding:8px 12px;font-size:14px}
+button.danger{background:var(--bad);color:#fff}
+.tabs{display:flex;gap:6px;margin-top:14px}
+.tabs button{margin:0;background:var(--card);color:var(--ink);border:1px solid var(--line);padding:10px 4px;font-size:14px}
+.tabs button.on{background:var(--pri);color:var(--pri-ink);border-color:var(--pri)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row b{display:block}.row span{color:var(--mute);font-size:13px}
+.msg{margin-top:10px;font-size:14px;min-height:20px}.msg.err{color:var(--bad)}.msg.ok{color:var(--ok)}
+.top{display:flex;justify-content:space-between;align-items:center}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;background:var(--acc);color:#2a1d00;font-size:12px;font-weight:700}
+.pa{display:flex;gap:6px}
+.pa button{padding:8px 12px}
+.pa .p.on{background:var(--ok);color:#fff}.pa .a.on{background:var(--bad);color:#fff}
+.pa button:not(.on){background:transparent;color:var(--ink);border:1px solid var(--line)}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+.hide{display:none}
+.tabs{flex-wrap:wrap}.tabs button{font-size:13px;padding:10px 2px;flex:1 0 28%}
+textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+button:disabled{opacity:.5}
+.opt{text-align:left;margin-top:6px}.opt.on{background:var(--pri);color:var(--pri-ink)}
+#paper{background:#fff;color:#000;border-color:#999}
+@page{size:A4;margin:14mm}
+@media print{.brand~.note,.tabs,.top,button{display:none!important}body.pp{background:#fff}body.pp .card:not(#paper),body.pp .brand{display:none!important}body.pp #paper{border:0;padding:0;margin:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="brand">
+  <svg width="52" height="52" viewBox="0 0 52 52" aria-label="Bujhar logo"><rect width="52" height="52" rx="14" fill="#0f5c3f"/><path d="M10 34c5-3 11-3 16 0 5-3 11-3 16 0V16c-5-3-11-3-16 0-5-3-11-3-16 0z" fill="#fff" opacity=".95"/><path d="M26 16v18" stroke="#0f5c3f" stroke-width="2"/><circle cx="26" cy="9" r="4" fill="#e8a317"/></svg>
+  <div><h1>Bujhar Coaching Centre</h1><small>Learn · Attend · Grow</small></div>
+ </div>
+ <div id="app"></div>
+ <p class="note">Demo version: data stays on this device only. Final app will use a cloud database.</p>
+</div>
+<script src="jsQR.js"></script>
+<script src="qrcode.js"></script>
+<script src="jspdf.js"></script>
+<script src="html2canvas.js"></script>
+<script>
+var DB={users:[],att:{},asg:[],fees:[],qs:[]},ME=null,RC=null,VIEW='users',MODE='in',ROLE='admin';
+function load(){try{var s=localStorage.getItem('bcc');if(s)DB=JSON.parse(s)}catch(e){}}
+function save(){try{localStorage.setItem('bcc',JSON.stringify(DB))}catch(e){}}
+function $(i){return document.getElementById(i)}
+function v(i){return $(i)?$(i).value.trim():''}
+function today(){return new Date().toISOString().slice(0,10)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function admins(){return DB.users.filter(function(u){return u.role==='admin'})}
+function msg(t,ok){var m=$('msg');if(m){m.textContent=t;m.className='msg '+(ok?'ok':'err')}}
+function render(){var a=$('app');a.innerHTML=ME?(ME.role==='admin'?adminUI():ME.role==='teacher'?teacherUI():studentUI()):loginUI()}
+
+function loginUI(){
+ var adm=ROLE==='admin',up=adm&&MODE==='up';
+ var h='<div class="tabs">'+['admin','teacher','student'].map(function(r){return '<button class="'+(ROLE===r?'on':'')+'" onclick="ROLE=\''+r+'\';MODE=\'in\';render()">'+r[0].toUpperCase()+r.slice(1)+'</button>'}).join('')+'</div>';
+ h+='<div class="card"><h2>'+(up?'Admin sign up':'Sign in as '+ROLE)+'</h2>';
+ if(up){
+  h+='<label>Full name</label><input id="n"><label>Phone number</label><input id="p" type="tel"><label>WhatsApp number</label><input id="w" type="tel"><label>Email</label><input id="e" type="email"><label>Password (min 6 characters)</label><input id="pw" type="password">';
+  h+='<button onclick="signup()">Create admin account</button><button class="ghost" onclick="MODE=\'in\';render()">Back to sign in</button>';
+  h+='<p class="note">Only 2 admin accounts are allowed. Created: '+admins().length+'/2</p>';
+ }else{
+  h+='<label>'+(adm?'Phone, WhatsApp or email':'Phone or WhatsApp number')+'</label><input id="id" autocomplete="username"><label>Password</label><input id="pw" type="password" autocomplete="current-password">';
+  h+='<button onclick="signin()">Sign in</button>';
+  if(adm)h+='<button class="ghost" onclick="MODE=\'up\';render()">New admin? Sign up</button>';
+  else h+='<p class="note">Your ID and password are given by the admin.</p>';
+ }
+ return h+'<div id="msg" class="msg"></div></div>';
+}
+function signup(){
+ if(admins().length>=2)return msg('Admin limit reached. Only 2 admins are allowed.');
+ var n=v('n'),p=v('p'),w=v('w'),e=v('e').toLowerCase(),pw=$('pw').value;
+ if(!n||!p||!w||!e||pw.length<6)return msg('Fill every field. Password needs 6+ characters.');
+ if(DB.users.some(function(u){return u.phone===p||u.wa===w||u.email===e}))return msg('This phone, WhatsApp or email is already used.');
+ DB.users.push({id:'A'+Date.now(),role:'admin',name:n,phone:p,wa:w,email:e,pw:pw});save();
+ MODE='in';render();msg('Account created. Please sign in.',true);
+}
+function signin(){
+ var id=v('id').toLowerCase(),pw=$('pw').value;
+ var u=DB.users.find(function(x){return x.role===ROLE&&(x.phone===id||x.wa===id||(ROLE==='admin'&&x.email===id))&&x.pw===pw});
+ if(!u)return msg('Wrong ID or password.');
+ ME=u;VIEW=u.role==='admin'?'users':u.role==='teacher'?'att':'asg';render();
+}
+function out(){ME=null;TEST=null;PICK={};render()}
+function head(){return head0()+(QRV?'<div class="card" style="text-align:center"><b>'+esc(QRV.name)+'</b><div style="max-width:220px;margin:8px auto;background:#fff;padding:6px;border-radius:8px">'+qrSvg(QRV.id)+'</div><div class="note">Code: '+QRV.id+'</div><button class="ghost sm" onclick="QRV=null;render()">Close</button></div>':'')}
+function head0(){return '<div class="card top"><div><b>'+esc(ME.name)+'</b><br><span class="pill">'+ME.role+'</span></div><span style="display:flex;gap:6px">'+(ME.role==='admin'?'':'<button class="ghost sm" onclick="myqr()">My QR</button>')+'<button class="ghost sm" onclick="out()">Sign out</button></span></div>'}
+
+function adminUI(){return head()+tabs([['users','Users'],['att','Attendance'],['asg','Work'],['fee','Fees'],['qb','Tests'],['cl','Class']])+(VIEW==='users'?usersPane():VIEW==='att'?attPane('teacher'):VIEW==='asg'?asgPane():VIEW==='qb'||VIEW==='pp'?qPane():VIEW==='cl'?clPane():feePane())}function adminUI_old(){
+ var h=head()+'<div class="tabs"><button class="'+(VIEW==='users'?'on':'')+'" onclick="VIEW=\'users\';render()">Users</button><button class="'+(VIEW==='att'?'on':'')+'" onclick="VIEW=\'att\';render()">Teacher attendance</button></div>';
+ return h+(VIEW==='users'?usersPane():attPane('teacher'));
+}
+function usersPane(){
+ var h='<div class="card"><h2>Create teacher or student</h2><label>Role</label><select id="r"><option value="teacher">Teacher</option><option value="student">Student</option></select><label>Full name</label><input id="n"><label>Phone number (login ID)</label><input id="p" type="tel"><label>WhatsApp number</label><input id="w" type="tel"><label>Password</label><input id="pw" type="text"><button onclick="addUser()">Create account</button><div id="msg" class="msg"></div></div>';
+ var list=DB.users.filter(function(u){return u.role!=='admin'});
+ h+='<div class="card"><h2>All users ('+list.length+')</h2>';
+ if(!list.length)h+='<p class="note">No users yet. Create the first teacher or student above.</p>';
+ list.forEach(function(u){h+='<div class="row"><div><b>'+esc(u.name)+'</b><span>'+u.role+' · '+esc(u.phone)+' · code '+u.id+'</span></div><button class="sm ghost" data-i="'+u.id+'" onclick="uqr(this.dataset.i)">QR</button><button class="sm danger" onclick="delUser(\''+u.id+'\')">Delete</button></div>'});
+ return h+'</div>';
+}
+function addUser(){
+ var r=v('r'),n=v('n'),p=v('p'),w=v('w'),pw=v('pw');
+ if(!n||!p||pw.length<4)return msg('Enter name, phone and a password of 4+ characters.');
+ if(DB.users.some(function(u){return u.phone===p||u.wa===p}))return msg('This phone number is already used.');
+ DB.users.push({id:(r==='teacher'?'T':'S')+String(Date.now()).slice(-6),role:r,name:n,phone:p,wa:w||p,pw:pw});save();render();msg('Account created.',true);
+}
+function delUser(id){
+ var u=DB.users.find(function(x){return x.id===id});
+ if(u&&confirm('Delete '+u.name+'? This cannot be undone.')){DB.users=DB.users.filter(function(x){return x.id!==id});save();render()}
+}
+function attPane(role){
+ var d=today(),rec=DB.att[d]||{},list=DB.users.filter(function(u){return u.role===role});
+ var h='<div class="card"><h2>'+(role==='teacher'?'Teachers':'Students')+' · '+d+'</h2>';
+ h+='<label>Scan QR / enter code</label><input id="qr" placeholder="e.g. '+(role==='teacher'?'T123456':'S123456')+'"><button class="ghost" onclick="scan(\''+role+'\')">Mark present</button><div id="msg" class="msg"></div>';
+ h+='<button onclick="camOn()">Scan QR with camera</button><div id="cam" class="hide"><video id="vid" playsinline muted style="width:100%;border-radius:10px;margin-top:10px"></video><button class="ghost" onclick="camOff()">Stop camera</button></div><p class="note">Point the camera at a QR code. Face scan is not available yet.</p></div><div class="card"><h2>Manual attendance</h2>';
+ if(!list.length)h+='<p class="note">No '+role+'s found.</p>';
+ list.forEach(function(u){var s=rec[u.id];h+='<div class="row"><div><b>'+esc(u.name)+'</b><span>'+u.id+'</span></div><div class="pa"><button class="p sm '+(s==='P'?'on':'')+'" onclick="mark(\''+u.id+'\',\'P\')">Present</button><button class="a sm '+(s==='A'?'on':'')+'" onclick="mark(\''+u.id+'\',\'A\')">Absent</button></div></div>'});
+ return h+'</div>';
+}
+function mark(id,s){var d=today();DB.att[d]=DB.att[d]||{};DB.att[d][id]=s;save();render()}
+function scan(role){
+ var c=v('qr').toUpperCase(),u=DB.users.find(function(x){return x.id===c&&x.role===role});
+ if(!u)return msg('Code not found.');
+ mark(u.id,'P');msg(u.name+' marked present.',true);
+}
+function teacherUI(){return head()+tabs([['att','Attendance'],['asg','Work'],['qb','Tests'],['cl','Class']])+(VIEW==='att'?attPane('student'):VIEW==='qb'||VIEW==='pp'?qPane():VIEW==='cl'?clPane():asgPane())}function teacherUI_old(){return head()+'<div class="card"><h2>Take student attendance</h2><p class="note">Use QR code or manual marking below.</p></div>'+attPane('student')}
+function studentUI(){return head()+tabs([['asg','Work'],['att','Attend'],['fee','Fees'],['pr','Practice'],['cl','Class']])+(VIEW==='att'?myAtt():VIEW==='fee'?feePane():VIEW==='pr'?testPane():VIEW==='cl'?clPane():asgPane())}function myAtt(){
+ var h='<div class="card"><h2>My attendance</h2>',days=Object.keys(DB.att).sort().reverse(),n=0;
+ days.forEach(function(d){var s=DB.att[d][ME.id];if(s){n++;h+='<div class="row"><b>'+d+'</b><span style="color:'+(s==='P'?'var(--ok)':'var(--bad)')+'">'+(s==='P'?'Present':'Absent')+'</span></div>'}});
+ if(!n)h+='<p class="note">No attendance recorded yet.</p>';
+ return h+'<p class="note">Your attendance code: <b>'+ME.id+'</b></p></div>';
+}
+function tabs(a){return '<div class="tabs">'+a.map(function(t){return '<button class="'+(VIEW===t[0]?'on':'')+'" onclick="VIEW=\''+t[0]+'\';RC=null;render()">'+t[1]+'</button>'}).join('')+'</div>'}
+var FILE=null;
+function pick(el){var f=el.files[0];FILE=null;if(!f)return;if(f.size>400000){el.value='';return msg('File too large for demo (max 400 KB).')}var r=new FileReader();r.onload=function(){FILE={name:f.name,type:f.type,data:r.result}};r.readAsDataURL(f)}
+function asgPane(){
+ var h='';
+ if(ME.role!=='student'){
+  h+='<div class="card"><h2>New assignment</h2>';
+  if(ME.role==='admin')h+='<label>Send to</label><select id="to"><option value="student">All students</option><option value="teacher">All teachers</option><option value="all">Teachers and students</option></select>';
+  h+='<label>Title</label><input id="t"><label>Text</label><input id="x"><label>Image or PDF (optional)</label><input id="f" type="file" accept="image/*,application/pdf" onchange="pick(this)"><button onclick="addAsg()">Send assignment</button><div id="msg" class="msg"></div></div>';
+ }
+ var list=DB.asg.filter(function(a){return ME.role==='admin'||a.by===ME.id||(ME.role==='teacher'&&(a.to==='teacher'||a.to==='all'))||(ME.role==='student'&&(a.to==='student'||a.to==='all'))}).reverse();
+ h+='<div class="card"><h2>Assignments ('+list.length+')</h2>';
+ if(!list.length)h+='<p class="note">No assignments yet.</p>';
+ list.forEach(function(a){
+  h+='<div class="row" style="align-items:flex-start"><div style="min-width:0"><b>'+esc(a.title)+'</b><span>'+a.date+' · by '+esc(a.byName)+'</span>'+(a.text?'<div>'+esc(a.text)+'</div>':'');
+  if(a.file)h+=a.file.type.indexOf('image')===0?'<img src="'+a.file.data+'" style="max-width:100%;border-radius:8px;margin-top:6px" alt="">':'<a href="'+a.file.data+'" download="'+esc(a.file.name)+'">PDF: '+esc(a.file.name)+'</a>';
+  h+='<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><button class="ghost sm" onclick="shr(\'w\','+a.id+')">WhatsApp</button><button class="ghost sm" onclick="shr(\'t\','+a.id+')">Telegram</button>'+(ME.role!=='student'&&(ME.role==='admin'||a.by===ME.id)?'<button class="sm danger" onclick="delAsg('+a.id+')">Delete</button>':'')+'</div></div></div>'});
+ return h+'</div>';
+}
+function addAsg(){var t=v('t');if(!t)return msg('Enter a title.');DB.asg.push({id:Date.now(),by:ME.id,byName:ME.name,to:ME.role==='admin'?v('to'):'student',title:t,text:v('x'),file:FILE,date:today()});FILE=null;save();render();msg('Sent. It is saved and appears in their accounts.',true)}
+function delAsg(id){if(confirm('Delete this assignment?')){DB.asg=DB.asg.filter(function(a){return a.id!==id});save();render()}}
+function shr(k,id){var a=DB.asg.find(function(x){return x.id===id}),t=encodeURIComponent('Bujhar Coaching Centre\n'+a.title+(a.text?'\n'+a.text:''));window.open(k==='w'?'https://wa.me/?text='+t:'https://t.me/share/url?url=%20&text='+t,'_blank')}
+function feePane(){
+ if(RC)return rcpt();
+ var h='',adm=ME.role==='admin';
+ if(adm){
+  var us=DB.users.filter(function(u){return u.role!=='admin'});
+  h+='<div class="card"><h2>UPI ID for fees</h2><input id="upi" value="'+esc(DB.upi||'')+'" placeholder="name@bank"><button class="ghost" onclick="setUpi()">Save UPI ID</button><div id="msg3" class="msg"></div></div><div class="card"><h2>New bill</h2><label>Person</label><select id="u">'+us.map(function(u){return '<option value="'+u.id+'">'+esc(u.name)+' ('+u.role+')</option>'}).join('')+'</select><label>Fee type</label><select id="pd"><option>Daily</option><option>Monthly</option><option>Yearly</option></select><label>Amount</label><input id="am" type="number" min="1"><label>Note (e.g. March 2027)</label><input id="nt"><button onclick="addFee()">Create bill</button><div id="msg" class="msg"></div></div>';
+ }
+ var list=DB.fees.filter(function(f){return adm||f.uid===ME.id}).reverse();
+ h+='<div class="card"><h2>'+(adm?'All bills':'My bills')+' ('+list.length+')</h2>';
+ if(!list.length)h+='<p class="note">No bills yet.</p>';
+ list.forEach(function(f){
+  var u=DB.users.find(function(x){return x.id===f.uid}),nm=u?u.name:'Deleted user';
+  h+='<div class="row" style="align-items:flex-start"><div><b>'+esc(nm)+' · '+f.amount+'</b><span>'+f.pd+(f.note?' · '+esc(f.note):'')+' · '+(f.paid?'Paid ('+f.method+')':'Due')+'</span>';
+  h+='<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">';
+  if(f.paid)h+='<button class="ghost sm" onclick="RC='+f.id+';render()">Receipt</button>';
+  else if(!adm){if(DB.upi)h+='<button class="sm" onclick="upay('+f.id+')">Pay with UPI</button>'}else['Cash','UPI'].forEach(function(m){h+='<button class="sm" onclick="pay('+f.id+',\''+m+'\')">'+m+'</button>'});
+  if(adm)h+='<button class="sm danger" onclick="delFee('+f.id+')">Delete</button>';
+  h+='</div></div></div>'});
+ if(adm)h+='<p class="note">After a student pays by UPI, tap Cash or UPI to mark the bill paid.</p>';
+ return h+'</div>';
+}
+function addFee(){var u=v('u'),a=Number(v('am'));if(!u||!(a>0))return msg('Choose a person and enter an amount.');DB.fees.push({id:Date.now(),uid:u,pd:v('pd'),amount:a,note:v('nt'),paid:false});save();render();msg('Bill created.',true)}
+function pay(id,m){var f=DB.fees.find(function(x){return x.id===id});f.paid=true;f.method=m;f.date=today();save();render()}
+function delFee(id){if(confirm('Delete this bill?')){DB.fees=DB.fees.filter(function(f){return f.id!==id});save();render()}}
+function rcpt(){
+ var f=DB.fees.find(function(x){return x.id===RC}),u=DB.users.find(function(x){return x.id===f.uid})||{name:'—',role:''};
+ return '<div class="card"><h2>Bujhar Coaching Centre</h2><p class="note" style="margin-top:0">Fee receipt no. '+String(f.id).slice(-6)+'</p><div class="row"><b>Name</b><span>'+esc(u.name)+' ('+u.role+')</span></div><div class="row"><b>Fee type</b><span>'+f.pd+(f.note?' · '+esc(f.note):'')+'</span></div><div class="row"><b>Amount</b><span>'+f.amount+'</span></div><div class="row"><b>Paid on</b><span>'+f.date+' via '+f.method+'</span></div><button onclick="window.print()">Print receipt</button><button class="ghost" onclick="RC=null;render()">Back to bills</button></div>';
+}
+var PICK={},PT={title:'Mock Test',time:'1 hour',target:50,key:false},QF={q:'',t:'all',n:30},TEST=null,QI=Date.now();
+function nid(){return ++QI}
+function msg2(t,ok){var m=$('msg2');if(m){m.textContent=t;m.className='msg '+(ok?'ok':'err')}}
+function gpp(){VIEW='pp';render()}
+function gqb(){VIEW='qb';render()}
+function qPane(){
+ if(VIEW==='pp')return paperUI();
+ var h='<div class="card"><h2>Add question</h2><label>Type</label><select id="qt"><option value="mcq">MCQ</option><option value="short">Short answer</option><option value="essay">Essay answer</option></select><label>Question</label><textarea id="qx" rows="3"></textarea><label>MCQ options A to D (MCQ only)</label><input id="oa" placeholder="A"><input id="ob" placeholder="B" style="margin-top:6px"><input id="oc" placeholder="C" style="margin-top:6px"><input id="od" placeholder="D" style="margin-top:6px"><label>Correct option (MCQ only)</label><select id="ca"><option>A</option><option>B</option><option>C</option><option>D</option></select><label>Marks</label><input id="mk" type="number" min="1" value="1"><button onclick="addQ()">Add question</button><div id="msg" class="msg"></div></div>';
+ h+='<div class="card"><h2>Bulk add MCQs</h2><p class="note" style="margin-top:0">One per line: Question | A | B | C | D | correct letter</p><textarea id="bk" rows="4"></textarea><button class="ghost" onclick="bulk()">Import MCQs</button><div id="msg2" class="msg"></div></div>';
+ var all=DB.qs,f=all.filter(function(q){return(QF.t==='all'||q.type===QF.t)&&(!QF.q||q.text.toLowerCase().indexOf(QF.q.toLowerCase())>-1)}),n=Object.keys(PICK).length;
+ h+='<div class="card"><h2>Question bank ('+all.length+')</h2><label>Search</label><input value="'+esc(QF.q)+'" onchange="QF.q=this.value;QF.n=30;render()"><label>Type</label><select onchange="QF.t=this.value;QF.n=30;render()">'+[['all','All'],['mcq','MCQ'],['short','Short'],['essay','Essay']].map(function(o){return '<option value="'+o[0]+'"'+(QF.t===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select>';
+ h+='<button onclick="gpp()"'+(n?'':' disabled')+'>Build A4 paper ('+n+' selected)</button>';
+ if(n)h+='<button class="ghost" onclick="PICK={};render()">Clear selection</button>';
+ f.slice(0,QF.n).forEach(function(q){h+='<div class="row" style="align-items:flex-start"><input type="checkbox" style="width:22px;height:22px;margin-top:4px" '+(PICK[q.id]?'checked':'')+' onchange="tgl('+q.id+')"><div style="flex:1;min-width:0"><b>'+esc(q.text)+'</b><span>'+q.type+' · '+q.marks+' marks'+(q.type==='mcq'?' · answer '+'ABCD'[q.ans]:'')+'</span></div><button class="sm danger" onclick="delQ('+q.id+')">Delete</button></div>'});
+ if(f.length>QF.n)h+='<button class="ghost" onclick="QF.n+=30;render()">Show more</button>';
+ if(!f.length)h+='<p class="note">No questions found. Add one above.</p>';
+ return h+'<p class="note">Upload of PDF or image and AI question making come in the final app.</p></div>';
+}
+function addQ(){var t=v('qt'),x=v('qx'),m=Number(v('mk'))||1;if(!x)return msg('Enter the question.');var q={id:nid(),type:t,text:x,marks:m};if(t==='mcq'){q.opts=[v('oa'),v('ob'),v('oc'),v('od')];if(q.opts.some(function(o){return!o}))return msg('Fill all four options.');q.ans='ABCD'.indexOf(v('ca'))}DB.qs.push(q);save();render();msg('Question added.',true)}
+function bulk(){var n=0;v('bk').split('\n').forEach(function(l){var p=l.split('|').map(function(s){return s.trim()}),a='ABCD'.indexOf((p[5]||'').toUpperCase());if(p.length>=6&&p[0]&&a>-1&&p.slice(1,5).every(Boolean)){DB.qs.push({id:nid(),type:'mcq',text:p[0],opts:p.slice(1,5),ans:a,marks:1});n++}});save();render();msg2(n?n+' MCQs imported.':'No valid lines. Use: Question | A | B | C | D | letter',n>0)}
+function tgl(id){if(PICK[id])delete PICK[id];else PICK[id]=1;render()}
+function delQ(id){if(confirm('Delete this question?')){DB.qs=DB.qs.filter(function(q){return q.id!==id});delete PICK[id];save();render()}}
+function prn(){
+ var el=$('paper');
+ if(typeof html2canvas==='undefined'||!window.jspdf){document.body.classList.add('pp');window.print();setTimeout(function(){document.body.classList.remove('pp')},800);return}
+ var bs=el.querySelectorAll('button');bs.forEach(function(b){b.style.display='none'});
+ html2canvas(el,{scale:2,backgroundColor:'#ffffff'}).then(function(cv){
+  bs.forEach(function(b){b.style.display=''});
+  var P=new window.jspdf.jsPDF('p','mm','a4'),w=210,H=297,ih=cv.height*w/cv.width,img=cv.toDataURL('image/jpeg',0.92),pos=0,left=ih;
+  P.addImage(img,'JPEG',0,pos,w,ih);left-=H;
+  while(left>0){pos-=H;P.addPage();P.addImage(img,'JPEG',0,pos,w,ih);left-=H}
+  var C=window.Capacitor&&window.Capacitor.Plugins;
+  if(C&&C.Filesystem&&C.Share){
+   C.Filesystem.writeFile({path:'question-paper-'+Date.now()+'.pdf',data:P.output('datauristring').split(',').pop(),directory:'CACHE'}).then(function(r){return C.Share.share({title:'Question paper',url:r.uri})}).catch(function(){alert('Could not save the PDF.')});
+  }else P.save('question-paper.pdf');
+ }).catch(function(){bs.forEach(function(b){b.style.display=''});alert('Could not create the PDF.')});
+}
+function paperUI(){
+ var qs=DB.qs.filter(function(q){return PICK[q.id]}),tot=qs.reduce(function(s,q){return s+q.marks},0);
+ var h='<div class="card top"><button class="ghost sm" onclick="gqb()">Back to bank</button></div>';
+ h+='<div class="card"><h2>Paper setup</h2><label>Exam title</label><input value="'+esc(PT.title)+'" onchange="PT.title=this.value;render()"><label>Time</label><input value="'+esc(PT.time)+'" onchange="PT.time=this.value;render()"><label>Target marks</label><select onchange="PT.target=+this.value;render()">'+[30,50,70,90].map(function(m){return '<option'+(PT.target===m?' selected':'')+'>'+m+'</option>'}).join('')+'</select>';
+ h+='<p class="note">Selected total: '+tot+' / '+PT.target+(tot===PT.target?' (matches)':'. Add or remove questions to match.')+'</p><label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" style="width:20px;height:20px" '+(PT.key?'checked':'')+' onchange="PT.key=this.checked;render()">Show answer key</label><button onclick="prn()">Download A4 PDF</button></div>';
+ var n=0,secs=[['mcq','A. Multiple choice'],['short','B. Short answer'],['essay','C. Essay answer']];
+ h+='<div class="card" id="paper"><div style="text-align:center"><b style="font:700 20px Georgia,serif">Bujhar Coaching Centre</b><br><b>'+esc(PT.title)+'</b></div><div style="display:flex;justify-content:space-between;margin:8px 0;border-bottom:1px solid #000;padding-bottom:6px"><span>Time: '+esc(PT.time)+'</span><span>Full marks: '+tot+'</span></div>';
+ secs.forEach(function(s){var g=qs.filter(function(q){return q.type===s[0]});if(!g.length)return;h+='<h3 style="margin:12px 0 6px;font-size:16px">'+s[1]+'</h3>';g.forEach(function(q){n++;h+='<div style="margin:8px 0"><div style="display:flex;justify-content:space-between;gap:8px"><span>'+n+'. '+esc(q.text)+'</span><span>['+q.marks+'] <button class="sm danger" onclick="tgl('+q.id+')">Remove</button></span></div>';if(q.type==='mcq')h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;margin-left:16px">'+q.opts.map(function(o,i){return '<span>('+'abcd'[i]+') '+esc(o)+'</span>'}).join('')+'</div>';if(PT.key&&q.type==='mcq')h+='<div style="margin-left:16px;font-size:13px"><i>Answer: '+'abcd'[q.ans]+'</i></div>';h+='</div>'})});
+ if(!qs.length)h+='<p>No questions selected.</p>';
+ return h+'</div>';
+}
+function startT(){var m=DB.qs.filter(function(q){return q.type==='mcq'}).sort(function(){return Math.random()-.5}).slice(0,Number(v('cn')));TEST={qs:m,ans:{},done:false};render()}
+function testPane(){
+ var m=DB.qs.filter(function(q){return q.type==='mcq'});
+ if(!TEST)return '<div class="card"><h2>MCQ practice</h2><p class="note" style="margin-top:0">'+m.length+' questions available.</p><label>Number of questions</label><select id="cn"><option>5</option><option>10</option><option>20</option></select><button onclick="startT()"'+(m.length?'':' disabled')+'>Start test</button></div>';
+ var h='<div class="card"><h2>'+(TEST.done?'Result':'Answer all questions')+'</h2>';
+ if(TEST.done){var sc=0;TEST.qs.forEach(function(q){if(TEST.ans[q.id]===q.ans)sc++});h+='<p><b>Score: '+sc+' / '+TEST.qs.length+'</b></p>'}
+ TEST.qs.forEach(function(q,i){h+='<div style="margin-top:12px"><b>'+(i+1)+'. '+esc(q.text)+'</b>';q.opts.forEach(function(o,k){var sel=TEST.ans[q.id]===k,st=TEST.done&&k===q.ans?' style="border-color:var(--ok);border-width:2px;width:100%"':' style="width:100%"';h+='<button class="ghost opt'+(sel?' on':'')+'"'+st+(TEST.done?'':' onclick="TEST.ans['+q.id+']='+k+';render()"')+'>'+'ABCD'[k]+'. '+esc(o)+'</button>'});h+='</div>'});
+ h+=TEST.done?'<p class="note">Green border shows the correct answer.</p><button onclick="TEST=null;render()">New test</button>':'<button onclick="TEST.done=true;render()">Submit test</button>';
+ return h+'</div>';
+}
+function setUpi(){var u=v('upi'),m=$('msg3');if(u&&!/^[\w.-]+@[\w]+$/.test(u)){m.textContent='Enter a valid UPI ID, like name@bank.';m.className='msg err';return}DB.upi=u;save();m.textContent='UPI ID saved.';m.className='msg ok'}
+function upay(id){var f=DB.fees.find(function(x){return x.id===id});location.href='upi://pay?pa='+encodeURIComponent(DB.upi)+'&pn='+encodeURIComponent('Bujhar Coaching Centre')+'&am='+f.amount+'&cu=INR&tn='+encodeURIComponent('Fee '+f.pd)}
+var QRV=null,CS=null,CT=null;
+function qrSvg(t){if(typeof qrcode==='undefined')return '<p class="note" style="color:#000">QR works in the installed app.</p>';var q=qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag({cellSize:4,margin:2,scalable:true})}
+function myqr(){QRV=ME;render()}
+function uqr(id){QRV=DB.users.find(function(u){return u.id===id})||null;render()}
+function camOn(){
+ var role=ME.role==='admin'?'teacher':'student';
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||typeof jsQR==='undefined')return msg('Camera scan works only in the installed app.');
+ navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}).then(function(s){
+  CS=s;var vd=$('vid');$('cam').className='';vd.srcObject=s;vd.play();
+  var cv=document.createElement('canvas'),cx=cv.getContext('2d');
+  CT=setInterval(function(){
+   if(!vd.videoWidth)return;cv.width=vd.videoWidth;cv.height=vd.videoHeight;cx.drawImage(vd,0,0);
+   var d=cx.getImageData(0,0,cv.width,cv.height),r=jsQR(d.data,d.width,d.height);
+   if(r&&r.data){var c=r.data.trim().toUpperCase(),u=DB.users.find(function(x){return x.id===c&&x.role===role});if(u){camOff();mark(u.id,'P');msg(u.name+' marked present.',true)}}
+  },400);
+ }).catch(function(){msg('Camera permission was denied.')});
+}
+function camOff(){clearInterval(CT);if(CS)CS.getTracks().forEach(function(t){t.stop()});CS=null;var c=$('cam');if(c)c.className='hide'}
+var CUR=null;
+function embed(u){
+ var m;
+ if(m=u.match(/(?:youtube\.com\/(?:watch\?v=|live\/|shorts\/)|youtu\.be\/)([\w-]{11})/))return{p:'YouTube',s:'https://www.youtube.com/embed/'+m[1]};
+ if(m=u.match(/drive\.google\.com\/file\/d\/([\w-]+)/))return{p:'Google Drive',s:'https://drive.google.com/file/d/'+m[1]+'/preview'};
+ if(/facebook\.com|fb\.watch/.test(u))return{p:'Facebook',s:'https://www.facebook.com/plugins/video.php?href='+encodeURIComponent(u)};
+ if(m=u.match(/instagram\.com\/(p|reel|tv)\/([\w-]+)/))return{p:'Instagram',s:'https://www.instagram.com/'+m[1]+'/'+m[2]+'/embed'};
+ if(m=u.match(/t\.me\/(\w+\/\d+)/))return{p:'Telegram',s:'https://t.me/'+m[1]+'?embed=1'};
+ if(/zoom\.us/.test(u))return{p:'Zoom',s:u};
+ return null;
+}
+function clPane(){
+ if(CUR)return viewCl();
+ var h='';
+ if(ME.role!=='student')h+='<div class="card"><h2>Add online class</h2><label>Class title</label><input id="ct"><label>Link (YouTube, Drive, Telegram, Instagram, Facebook, Zoom)</label><input id="cu" type="url"><label>Date and time (optional)</label><input id="cd" placeholder="e.g. Sat 5 PM"><button onclick="addCl()">Add class</button><div id="msg" class="msg"></div></div>';
+ var list=DB.cls.slice().reverse();
+ h+='<div class="card"><h2>Classes ('+list.length+')</h2>';
+ if(!list.length)h+='<p class="note">No classes yet.</p>';
+ list.forEach(function(c){var e=embed(c.url);h+='<div class="row"><div><b>'+esc(c.title)+'</b><span>'+(e?e.p:'Link')+(c.when?' · '+esc(c.when):'')+' · by '+esc(c.by)+'</span></div><div style="display:flex;gap:6px"><button class="sm" onclick="watch('+c.id+')">Join</button>'+(ME.role==='admin'||c.uid===ME.id?'<button class="sm danger" onclick="delCl('+c.id+')">Delete</button>':'')+'</div></div>'});
+ return h+'</div>';
+}
+function addCl(){var t=v('ct'),u=v('cu');if(!t||!/^https?:\/\//.test(u))return msg('Enter a title and a full link starting with https://');if(!embed(u))return msg('This link type is not supported. Use YouTube, Drive, Telegram, Instagram, Facebook or Zoom.');DB.cls.push({id:nid(),uid:ME.id,by:ME.name,title:t,url:u,when:v('cd')});save();render();msg('Class added. Students can join from their Class tab.',true)}
+function delCl(id){if(confirm('Delete this class?')){DB.cls=DB.cls.filter(function(c){return c.id!==id});save();render()}}
+function watch(id){CUR=id;render()}
+function viewCl(){
+ var c=DB.cls.find(function(x){return x.id===CUR});
+ if(!c){CUR=null;return clPane()}
+ var e=embed(c.url);
+ return '<div class="card"><button class="ghost sm" onclick="CUR=null;render()">Leave class</button><h2 style="margin-top:12px">'+esc(c.title)+'</h2><iframe src="'+esc(e.s)+'" style="width:100%;aspect-ratio:16/9;border:0;border-radius:10px;background:#000" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe><p class="note">The class plays inside the app. If the player stays blank, this demo page is blocking embeds. The final Android app uses a built-in browser view that keeps students inside.</p></div>';
+}
+load();DB.asg=DB.asg||[];DB.fees=DB.fees||[];DB.qs=DB.qs||[];DB.cls=DB.cls||[];render();
+</script>
+</body>
+</html>
